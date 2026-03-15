@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Compressor – Reduce Image File Size Free | ImageToolsHub</title>
+  <meta name="description" content="Compress images online for free. Reduce file size without losing quality. Supports JPG, PNG, WebP.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .quality-labels { display:flex; justify-content:space-between; font-size:0.72rem; color:var(--text-muted); margin-top:4px; }
+    .compression-visual { display:flex; align-items:center; gap:1rem; padding:1rem; background:var(--bg); border-radius:10px; }
+    .cv-bar { flex:1; height:8px; background:var(--border); border-radius:4px; overflow:hidden; }
+    .cv-fill { height:100%; background:var(--primary); border-radius:4px; transition:width 0.4s ease; }
+    .cv-label { font-size:0.78rem; font-weight:600; min-width:40px; text-align:right; }
+  </style>
+
+  <!-- Google AdSense script (Test ID) -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3940256099942544" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+  ImageToolsHub
+</a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="../index.html#tools">Image Tools</a></li>
+      <li><a href="image-compressor.html" class="active">Compress</a></li>
+      <li><a href="image-to-png.html">Convert</a></li>
+      <li><a href="image-resizer.html">Resize</a></li>
+      </ul>
+    <div class="nav-actions">
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<a href="index.html" class="back-link">← Back to all tools</a>
+
+<div class="tool-page-hero">
+  <h1>⚡ Image Compressor</h1>
+  <p>Reduce image file size significantly while keeping great visual quality</p>
+</div>
+
+<div class="tool-workspace">
+  <div class="upload-zone" id="uploadZone">
+    <div class="upload-icon">⚡</div>
+    <h3>Drop image to compress</h3>
+    <p>Reduce file size without sacrificing quality</p>
+    <div class="upload-formats">
+      <span class="format-badge">JPG</span><span class="format-badge">PNG</span><span class="format-badge">WebP</span>
+    </div>
+    <input type="file" id="fileInput" accept="image/*">
+  </div>
+
+  <div id="workspace" style="display:none">
+    <div class="workspace-layout">
+      <div class="preview-panel">
+        <div class="panel-header">
+          <h3>🖼️ Preview</h3>
+          <div class="before-after-toggle">
+            <button class="ba-btn active" id="btnOrig" onclick="showOrig()">Original</button>
+            <button class="ba-btn" id="btnComp" onclick="showComp()">Compressed</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="image-preview-area"><img id="previewImg" src="" alt="Preview"></div>
+          <div class="image-info">
+            <span class="info-chip" id="origSize">Original: —</span>
+            <span class="info-chip" id="compSize" style="color:var(--primary)">Compressed: —</span>
+            <span class="info-chip" id="savings">Savings: —</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-panel">
+        <div class="panel-header"><h3>⚙️ Compression Settings</h3></div>
+
+        <div class="setting-group">
+          <div class="setting-label">Compression Level</div>
+          <div class="range-row">
+            <input type="range" class="range-input" id="qualityRange" min="5" max="95" value="70">
+            <span class="range-val" id="qualityVal">70</span>
+          </div>
+          <div class="quality-labels">
+            <span>Max Compression</span>
+            <span>Max Quality</span>
+          </div>
+          <div style="margin-top:0.75rem">
+            <div class="compression-visual">
+              <span style="font-size:0.78rem;color:var(--text-muted);min-width:60px">File size</span>
+              <div class="cv-bar"><div class="cv-fill" id="sizeBar" style="width:70%"></div></div>
+              <span class="cv-label" id="sizeLabel">~70%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Output Format</div>
+          <select class="select-input" id="outputFmt">
+            <option value="image/jpeg">JPG – Best compression</option>
+            <option value="image/webp">WebP – Modern format</option>
+            <option value="image/png">PNG – Lossless</option>
+          </select>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Quick Presets</div>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap">
+            <button onclick="setPreset(30)" class="preset-style">🔥 Max</button>
+            <button onclick="setPreset(60)" class="preset-style">⚡ High</button>
+            <button onclick="setPreset(75)" class="preset-style">✅ Medium</button>
+            <button onclick="setPreset(90)" class="preset-style">💎 Low</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <button class="process-btn" onclick="doCompress()">⚡ Compress Image</button>
+          <div class="progress-bar-wrap" id="progressWrap" style="display:none">
+            <div class="progress-bar-fill" id="progressBar"></div>
+          </div>
+          <div class="status-msg" id="statusMsg"></div>
+        </div>
+
+        <div class="setting-group" id="downloadSection" style="display:none">
+          <div class="setting-label">Results</div>
+          <div id="resultDetails" style="margin-bottom:0.75rem"></div>
+          <div class="download-group">
+            <button class="download-btn primary-dl" onclick="doDownload()">⬇️ Download Compressed Image</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:1.5rem">
+      <button class="btn-outline" onclick="resetTool()" style="font-size:0.875rem;padding:0.5rem 1.25rem">↩ Compress Another</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- AD BANNER -->
+<div class="ad-banner" style="margin-top:20px;">
+  <div class="ad-container ad-banner-size">
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-3940256099942544"
+         data-ad-slot="1234567890"
+         data-ad-format="auto"
+         data-full-width-responsive="true"
+         data-ad-test="on"></ins>
+    <script>
+         (adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-bottom" style="max-width:1200px;margin:0 auto;border:none;padding:1.5rem 0">
+    <span>© 2025 ImageToolsHub</span><a href="index.html" style="color:#aaa;text-decoration:none">← All Tools</a>
+  </div>
+</footer>
+
+<style>
+  .preset-style { background:var(--bg); border:1px solid var(--border); padding:5px 12px; border-radius:6px; font-size:0.78rem; font-weight:600; cursor:pointer; transition:all 0.2s; color:var(--text-muted); }
+  .preset-style:hover { border-color:var(--primary); color:var(--primary); }
+</style>
+
+<script src="script.js"></script>
+<script src="image-tools.js"></script>
+<script>
+  let imageData = null, resultUrl = null;
+
+  const qRange = document.getElementById('qualityRange');
+  qRange.addEventListener('input', () => {
+    const v = qRange.value;
+    document.getElementById('qualityVal').textContent = v;
+    document.getElementById('sizeBar').style.width = v + '%';
+    document.getElementById('sizeLabel').textContent = '~' + v + '%';
+  });
+
+  function setPreset(v) { qRange.value = v; qRange.dispatchEvent(new Event('input')); }
+
+  setupUploadZone('uploadZone', 'fileInput', data => {
+    imageData = data;
+    document.getElementById('previewImg').src = data.dataUrl;
+    document.getElementById('origSize').textContent = `Original: ${formatBytes(data.size)}`;
+    // Auto-select format
+    if (data.type === 'image/png') document.getElementById('outputFmt').value = 'image/jpeg';
+  });
+
+  async function doCompress() {
+    if (!imageData) return;
+    document.getElementById('progressWrap').style.display = 'block';
+    const q = parseInt(qRange.value) / 100;
+    const fmt = document.getElementById('outputFmt').value;
+    animateProgress('progressBar', 1000, async () => {
+      const result = await ImageTools.compress(imageData, q, fmt);
+      resultUrl = result.dataUrl;
+      const origSize = imageData.size;
+      const newSize = result.size;
+      const saved = origSize - newSize;
+      const pct = origSize ? Math.round((saved / origSize) * 100) : 0;
+      document.getElementById('compSize').textContent = `Compressed: ${formatBytes(newSize)}`;
+      document.getElementById('savings').textContent = pct > 0 ? `Saved: ${pct}%` : 'Similar size';
+      document.getElementById('previewImg').src = resultUrl;
+      showComp();
+      document.getElementById('resultDetails').innerHTML = `
+        <div class="size-compare">
+          <div class="size-box"><div class="label">Original</div><div class="value">${formatBytes(origSize)}</div></div>
+          <div class="size-box after"><div class="label">Compressed</div><div class="value">${formatBytes(newSize)}</div></div>
+        </div>
+        ${pct > 0 ? `<div class="savings-badge">✅ Reduced by ${pct}%!</div>` : `<div class="savings-badge" style="background:rgba(var(--primary-rgb), 0.1);color:var(--primary)">⚠️ PNG is lossless — try JPG for better compression</div>`}
+      `;
+      document.getElementById('downloadSection').style.display = 'block';
+      document.getElementById('statusMsg').className = 'status-msg success';
+      document.getElementById('statusMsg').textContent = '✅ Compression complete!';
+      document.getElementById('progressWrap').style.display = 'none';
+      saveToHistory(resultUrl, 'Compress');
+    });
+  }
+
+  function doDownload() {
+    if (!resultUrl) return;
+    const fmt = document.getElementById('outputFmt').value;
+    const ext = ImageTools.mimeToExt[fmt] || 'jpg';
+    downloadImage(resultUrl, `compressed.${ext}`);
+  }
+  function showOrig() {
+    if (imageData) document.getElementById('previewImg').src = imageData.dataUrl;
+    document.getElementById('btnOrig').classList.add('active');
+    document.getElementById('btnComp').classList.remove('active');
+  }
+  function showComp() {
+    if (resultUrl) document.getElementById('previewImg').src = resultUrl;
+    document.getElementById('btnComp').classList.add('active');
+    document.getElementById('btnOrig').classList.remove('active');
+  }
+  function resetTool() {
+    imageData = null; resultUrl = null;
+    document.getElementById('workspace').style.display = 'none';
+    document.getElementById('uploadZone').style.display = 'flex';
+    document.getElementById('downloadSection').style.display = 'none';
+    document.getElementById('statusMsg').textContent = '';
+    document.getElementById('fileInput').value = '';
+    document.getElementById('origSize').textContent = 'Original: —';
+    document.getElementById('compSize').textContent = 'Compressed: —';
+  }
+</script>
+</body>
+</html>

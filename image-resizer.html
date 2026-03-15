@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Resizer – Resize Images Online Free | ImageToolsHub</title>
+  <meta name="description" content="Resize images online for free. Set exact dimensions or resize by percentage. Maintain aspect ratio.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .resize-mode-tabs { display:flex; background:var(--bg); border-radius:8px; padding:3px; gap:3px; margin-bottom:0.75rem; }
+    .resize-tab { flex:1; padding:8px; border:none; border-radius:6px; cursor:pointer; font-family:'DM Sans',sans-serif; font-size:0.875rem; font-weight:600; background:none; color:var(--text-muted); transition:all var(--transition); }
+    .resize-tab.active { background:var(--card-bg); color:var(--text); box-shadow:0 1px 4px rgba(0,0,0,0.1); }
+    .lock-btn { background:none; border:1px solid var(--border); padding:4px 8px; border-radius:6px; cursor:pointer; font-size:0.9rem; transition:all 0.2s; }
+    .lock-btn.locked { border-color:var(--primary); color:var(--primary); }
+    .preset-btns { display:flex; flex-wrap:wrap; gap:0.4rem; }
+    .preset-btn { background:var(--bg); border:1px solid var(--border); padding:4px 10px; border-radius:6px; font-size:0.78rem; font-weight:600; cursor:pointer; transition:all 0.2s; color:var(--text-muted); }
+    .preset-btn:hover { border-color:var(--primary); color:var(--primary); }
+  </style>
+
+  <!-- Google AdSense script (Test ID) -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3940256099942544" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+  ImageToolsHub
+</a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="index.html">Image Tools</a></li>
+      <li><a href="image-compressor.html">Compress</a></li>
+      <li><a href="image-to-png.html">Convert</a></li>
+      <li><a href="image-resizer.html" class="active">Resize</a></li>
+      </ul>
+    <div class="nav-actions">
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<a href="index.html" class="back-link">← Back to all tools</a>
+
+<div class="tool-page-hero">
+  <h1>📐 Image Resizer</h1>
+  <p>Resize images by exact pixel dimensions or percentage. Smart aspect ratio lock included.</p>
+</div>
+
+<div class="tool-workspace">
+  <div class="upload-zone" id="uploadZone">
+    <div class="upload-icon">📐</div>
+    <h3>Drop image to resize</h3>
+    <p>Upload any image and set your target dimensions</p>
+    <div class="upload-formats">
+      <span class="format-badge">JPG</span><span class="format-badge">PNG</span><span class="format-badge">WebP</span>
+    </div>
+    <input type="file" id="fileInput" accept="image/*">
+  </div>
+
+  <div id="workspace" style="display:none">
+    <div class="workspace-layout">
+      <div class="preview-panel">
+        <div class="panel-header">
+          <h3>🖼️ Preview</h3>
+          <span class="info-chip" id="dimChip">—</span>
+        </div>
+        <div class="panel-body">
+          <div class="image-preview-area"><img id="previewImg" src="" alt="Preview"></div>
+          <div class="image-info">
+            <span class="info-chip" id="origDims">Original: —</span>
+            <span class="info-chip" id="newDims">New: —</span>
+            <span class="info-chip" id="infoSize">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-panel">
+        <div class="panel-header"><h3>⚙️ Resize Settings</h3></div>
+
+        <div class="setting-group">
+          <div class="setting-label">Resize Mode</div>
+          <div class="resize-mode-tabs">
+            <button class="resize-tab active" onclick="setMode('pixels')">📏 Pixels</button>
+            <button class="resize-tab" onclick="setMode('percent')">% Percent</button>
+          </div>
+        </div>
+
+        <!-- Pixel mode -->
+        <div class="setting-group" id="pixelMode">
+          <div class="setting-label">Dimensions</div>
+          <div class="dim-inputs">
+            <div>
+              <div class="dim-label">Width (px)</div>
+              <input type="number" class="number-input" id="widthInput" min="1" max="8000" placeholder="Width">
+            </div>
+            <div>
+              <div class="dim-label">Height (px)</div>
+              <input type="number" class="number-input" id="heightInput" min="1" max="8000" placeholder="Height">
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.5rem;margin-top:0.5rem">
+            <button class="lock-btn locked" id="lockBtn" onclick="toggleLock()">🔒 Lock ratio</button>
+          </div>
+        </div>
+
+        <!-- Percent mode -->
+        <div class="setting-group" id="percentMode" style="display:none">
+          <div class="setting-label">Scale: <span id="percentDisplay">100%</span></div>
+          <div class="range-row">
+            <input type="range" class="range-input" id="percentRange" min="5" max="200" value="100">
+            <span class="range-val" id="percentVal">100%</span>
+          </div>
+          <div id="percentPreview" style="font-size:0.82rem;color:var(--text-muted);margin-top:0.5rem">—</div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Presets</div>
+          <div class="preset-btns">
+            <button class="preset-btn" onclick="applyPreset(1920,1080)">1920×1080</button>
+            <button class="preset-btn" onclick="applyPreset(1280,720)">1280×720</button>
+            <button class="preset-btn" onclick="applyPreset(800,600)">800×600</button>
+            <button class="preset-btn" onclick="applyPreset(400,400)">400×400</button>
+            <button class="preset-btn" onclick="applyPreset(150,150)">Thumbnail</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Output Format</div>
+          <select class="select-input" id="outputFmt">
+            <option value="image/png">PNG</option>
+            <option value="image/jpeg" selected>JPG</option>
+            <option value="image/webp">WebP</option>
+          </select>
+        </div>
+
+        <div class="setting-group">
+          <button class="process-btn" onclick="doResize()">📐 Resize Image</button>
+          <div class="progress-bar-wrap" id="progressWrap" style="display:none">
+            <div class="progress-bar-fill" id="progressBar"></div>
+          </div>
+          <div class="status-msg" id="statusMsg"></div>
+        </div>
+
+        <div class="setting-group" id="downloadSection" style="display:none">
+          <div class="setting-label">Download</div>
+          <div class="download-group">
+            <button class="download-btn primary-dl" onclick="doDownload()">⬇️ Download Resized Image</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:1.5rem">
+      <button class="btn-outline" onclick="resetTool()" style="font-size:0.875rem;padding:0.5rem 1.25rem">↩ New Image</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- AD BANNER -->
+<div class="ad-banner" style="margin-top:20px;">
+  <div class="ad-container ad-banner-size">
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-3940256099942544"
+         data-ad-slot="1234567890"
+         data-ad-format="auto"
+         data-full-width-responsive="true"
+         data-ad-test="on"></ins>
+    <script>
+         (adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-bottom" style="max-width:1200px;margin:0 auto;border:none;padding:1.5rem 0">
+    <span>© 2025 ImageToolsHub</span><a href="index.html" style="color:#aaa;text-decoration:none">← All Tools</a>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+<script src="image-tools.js"></script>
+<script>
+  let imageData = null, resultUrl = null, aspectRatio = 1, lockRatio = true, mode = 'pixels';
+
+  setupUploadZone('uploadZone', 'fileInput', data => {
+    imageData = data;
+    aspectRatio = data.width / data.height;
+    document.getElementById('previewImg').src = data.dataUrl;
+    document.getElementById('widthInput').value = data.width;
+    document.getElementById('heightInput').value = data.height;
+    document.getElementById('origDims').textContent = `Original: ${data.width}×${data.height}`;
+    document.getElementById('infoSize').textContent = formatBytes(data.size);
+    updatePercentPreview();
+  });
+
+  function setMode(m) {
+    mode = m;
+    document.querySelectorAll('.resize-tab').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('pixelMode').style.display = m === 'pixels' ? 'block' : 'none';
+    document.getElementById('percentMode').style.display = m === 'percent' ? 'block' : 'none';
+  }
+
+  function toggleLock() {
+    lockRatio = !lockRatio;
+    const btn = document.getElementById('lockBtn');
+    btn.classList.toggle('locked', lockRatio);
+    btn.innerHTML = lockRatio ? '🔒 Lock ratio' : '🔓 Free resize';
+  }
+
+  document.getElementById('widthInput').addEventListener('input', function() {
+    if (lockRatio && imageData) {
+      document.getElementById('heightInput').value = Math.round(this.value / aspectRatio);
+    }
+    updateNewDims();
+  });
+  document.getElementById('heightInput').addEventListener('input', function() {
+    if (lockRatio && imageData) {
+      document.getElementById('widthInput').value = Math.round(this.value * aspectRatio);
+    }
+    updateNewDims();
+  });
+
+  const pRange = document.getElementById('percentRange');
+  pRange.addEventListener('input', () => {
+    document.getElementById('percentVal').textContent = pRange.value + '%';
+    updatePercentPreview();
+  });
+
+  function updateNewDims() {
+    const w = document.getElementById('widthInput').value;
+    const h = document.getElementById('heightInput').value;
+    document.getElementById('newDims').textContent = `New: ${w}×${h}`;
+  }
+  function updatePercentPreview() {
+    if (!imageData) return;
+    const pct = parseInt(pRange.value);
+    const w = Math.round(imageData.width * pct / 100);
+    const h = Math.round(imageData.height * pct / 100);
+    document.getElementById('percentPreview').textContent = `Result: ${w} × ${h}px`;
+    document.getElementById('newDims').textContent = `New: ${w}×${h}`;
+  }
+
+  function applyPreset(w, h) {
+    document.getElementById('widthInput').value = w;
+    document.getElementById('heightInput').value = h;
+    lockRatio = false;
+    document.getElementById('lockBtn').classList.remove('locked');
+    document.getElementById('lockBtn').innerHTML = '🔓 Free resize';
+    updateNewDims();
+  }
+
+  async function doResize() {
+    if (!imageData) return;
+    document.getElementById('progressWrap').style.display = 'block';
+    animateProgress('progressBar', 700, async () => {
+      let result;
+      const fmt = document.getElementById('outputFmt').value;
+      if (mode === 'pixels') {
+        const w = parseInt(document.getElementById('widthInput').value);
+        const h = parseInt(document.getElementById('heightInput').value);
+        result = await ImageTools.resize(imageData, w, h);
+        resultUrl = await ImageTools.changeFormat(result.dataUrl, fmt);
+      } else {
+        const pct = parseInt(pRange.value);
+        const r = await ImageTools.resizeByPercent(imageData, pct, fmt);
+        resultUrl = r.dataUrl;
+        result = r;
+      }
+      document.getElementById('previewImg').src = resultUrl;
+      document.getElementById('statusMsg').className = 'status-msg success';
+      document.getElementById('statusMsg').textContent = '✅ Resized successfully!';
+      document.getElementById('downloadSection').style.display = 'block';
+      document.getElementById('progressWrap').style.display = 'none';
+      saveToHistory(resultUrl, 'Resize');
+    });
+  }
+
+  function doDownload() {
+    if (!resultUrl) return;
+    const fmt = document.getElementById('outputFmt').value;
+    const ext = ImageTools.mimeToExt[fmt] || 'jpg';
+    downloadImage(resultUrl, `resized.${ext}`);
+  }
+
+  function resetTool() {
+    imageData = null; resultUrl = null;
+    document.getElementById('workspace').style.display = 'none';
+    document.getElementById('uploadZone').style.display = 'flex';
+    document.getElementById('downloadSection').style.display = 'none';
+    document.getElementById('statusMsg').textContent = '';
+    document.getElementById('fileInput').value = '';
+  }
+</script>
+</body>
+</html>

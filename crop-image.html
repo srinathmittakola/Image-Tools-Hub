@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crop Image – Free Online Image Cropper | ImageToolsHub</title>
+  <meta name="description" content="Crop images online for free. Set custom crop area or use aspect ratio presets.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .crop-canvas-wrap { position:relative; overflow:hidden; background: repeating-conic-gradient(#ccc 0% 25%, white 0% 50%) 0 0 / 20px 20px; border-radius:var(--radius-sm); }
+    #cropCanvas { display:block; max-width:100%; cursor:crosshair; }
+    .crop-overlay { position:absolute; pointer-events:none; border:2px solid var(--primary); box-shadow:0 0 0 9999px rgba(0,0,0,0.5); }
+    .aspect-btns { display:flex; gap:0.4rem; flex-wrap:wrap; }
+    .aspect-btn { background:var(--bg); border:1px solid var(--border); padding:5px 12px; border-radius:6px; font-size:0.78rem; font-weight:600; cursor:pointer; color:var(--text-muted); transition:all 0.2s; }
+    .aspect-btn:hover, .aspect-btn.active { border-color:var(--primary); color:var(--primary); background:rgba(var(--primary-rgb), 0.07); }
+    .crop-info { font-size:0.78rem; color:var(--text-muted); text-align:center; margin-top:0.5rem; }
+  </style>
+
+  <!-- Google AdSense script (Test ID) -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3940256099942544" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+  ImageToolsHub
+</a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="index.html">Image Tools</a></li>
+      <li><a href="image-compressor.html">Compress</a></li>
+      <li><a href="image-to-png.html">Convert</a></li>
+      <li><a href="image-resizer.html">Resize</a></li>
+      </ul>
+    <div class="nav-actions">
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<a href="index.html" class="back-link">← Back to all tools</a>
+
+<div class="tool-page-hero">
+  <h1>✂️ Crop Image</h1>
+  <p>Crop images with precision. Draw your crop area or use aspect ratio presets.</p>
+</div>
+
+<div class="tool-workspace">
+  <div class="upload-zone" id="uploadZone">
+    <div class="upload-icon">✂️</div>
+    <h3>Upload image to crop</h3>
+    <p>Draw a selection area to crop exactly what you need</p>
+    <div class="upload-formats">
+      <span class="format-badge">JPG</span><span class="format-badge">PNG</span><span class="format-badge">WebP</span>
+    </div>
+    <input type="file" id="fileInput" accept="image/*">
+  </div>
+
+  <div id="workspace" style="display:none">
+    <div class="workspace-layout">
+      <div class="preview-panel">
+        <div class="panel-header">
+          <h3>✂️ Drag to select crop area</h3>
+          <span class="info-chip" id="selectionInfo">No selection</span>
+        </div>
+        <div class="panel-body" style="padding:0">
+          <div class="crop-canvas-wrap">
+            <canvas id="cropCanvas"></canvas>
+          </div>
+          <div class="crop-info">Click and drag on the image to select crop area</div>
+        </div>
+      </div>
+
+      <div class="settings-panel">
+        <div class="panel-header"><h3>⚙️ Crop Settings</h3></div>
+
+        <div class="setting-group">
+          <div class="setting-label">Aspect Ratio</div>
+          <div class="aspect-btns">
+            <button class="aspect-btn active" onclick="setAspect(0)" data-ar="0">Free</button>
+            <button class="aspect-btn" onclick="setAspect(1)" data-ar="1">1:1</button>
+            <button class="aspect-btn" onclick="setAspect(16/9)" data-ar="16/9">16:9</button>
+            <button class="aspect-btn" onclick="setAspect(4/3)" data-ar="4/3">4:3</button>
+            <button class="aspect-btn" onclick="setAspect(3/2)" data-ar="3/2">3:2</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Crop Dimensions</div>
+          <div class="dim-inputs">
+            <div><div class="dim-label">X (px)</div><input type="number" class="number-input" id="cropX" readonly></div>
+            <div><div class="dim-label">Y (px)</div><input type="number" class="number-input" id="cropY" readonly></div>
+            <div><div class="dim-label">Width (px)</div><input type="number" class="number-input" id="cropW" readonly></div>
+            <div><div class="dim-label">Height (px)</div><input type="number" class="number-input" id="cropH" readonly></div>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Output Format</div>
+          <select class="select-input" id="outputFmt">
+            <option value="image/png">PNG</option>
+            <option value="image/jpeg" selected>JPG</option>
+            <option value="image/webp">WebP</option>
+          </select>
+        </div>
+
+        <div class="setting-group">
+          <button class="process-btn" id="cropBtn" onclick="doCrop()">✂️ Crop Image</button>
+          <div class="status-msg" id="statusMsg"></div>
+        </div>
+
+        <div class="setting-group" id="downloadSection" style="display:none">
+          <div class="setting-label">Download</div>
+          <div id="cropResultInfo" style="margin-bottom:0.5rem"></div>
+          <div class="download-group">
+            <button class="download-btn primary-dl" onclick="doDownload()">⬇️ Download Cropped Image</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:1.5rem">
+      <button class="btn-outline" onclick="resetTool()" style="font-size:0.875rem;padding:0.5rem 1.25rem">↩ New Image</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- AD BANNER -->
+<div class="ad-banner" style="margin-top:20px;">
+  <div class="ad-container ad-banner-size">
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-3940256099942544"
+         data-ad-slot="1234567890"
+         data-ad-format="auto"
+         data-full-width-responsive="true"
+         data-ad-test="on"></ins>
+    <script>
+         (adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-bottom" style="max-width:1200px;margin:0 auto;border:none;padding:1.5rem 0">
+    <span>© 2025 ImageToolsHub</span><a href="index.html" style="color:#aaa;text-decoration:none">← All Tools</a>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+<script src="image-tools.js"></script>
+<script>
+  let imageData = null, resultUrl = null;
+  let isDragging = false, startX, startY, endX, endY;
+  let scaleX = 1, scaleY = 1, aspectRatioLock = 0;
+  const canvas = document.getElementById('cropCanvas');
+  const ctx = canvas.getContext('2d');
+
+  setupUploadZone('uploadZone', 'fileInput', data => {
+    imageData = data;
+    const maxW = canvas.parentElement.parentElement.clientWidth - 48;
+    const scale = Math.min(1, maxW / data.width, 500 / data.height);
+    canvas.width = Math.round(data.width * scale);
+    canvas.height = Math.round(data.height * scale);
+    scaleX = data.width / canvas.width;
+    scaleY = data.height / canvas.height;
+    ctx.drawImage(data.img, 0, 0, canvas.width, canvas.height);
+  });
+
+  canvas.addEventListener('mousedown', e => {
+    const r = canvas.getBoundingClientRect();
+    startX = Math.max(0, Math.min(canvas.width, e.clientX - r.left));
+    startY = Math.max(0, Math.min(canvas.height, e.clientY - r.top));
+    isDragging = true;
+  });
+
+  canvas.addEventListener('mousemove', e => {
+    if (!isDragging) return;
+    const r = canvas.getBoundingClientRect();
+    endX = Math.max(0, Math.min(canvas.width, e.clientX - r.left));
+    endY = Math.max(0, Math.min(canvas.height, e.clientY - r.top));
+    if (aspectRatioLock > 0) {
+      const w = endX - startX;
+      endY = startY + w / aspectRatioLock;
+    }
+    redraw();
+    updateCropInfo();
+  });
+
+  document.addEventListener('mouseup', () => { if (isDragging) isDragging = false; });
+
+  // Touch support
+  canvas.addEventListener('touchstart', e => {
+    e.preventDefault();
+    const r = canvas.getBoundingClientRect();
+    const t = e.touches[0];
+    startX = t.clientX - r.left; startY = t.clientY - r.top; isDragging = true;
+  });
+  canvas.addEventListener('touchmove', e => {
+    e.preventDefault();
+    if (!isDragging) return;
+    const r = canvas.getBoundingClientRect();
+    const t = e.touches[0];
+    endX = t.clientX - r.left; endY = t.clientY - r.top;
+    redraw(); updateCropInfo();
+  });
+  canvas.addEventListener('touchend', () => { isDragging = false; });
+
+  function redraw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(imageData.img, 0, 0, canvas.width, canvas.height);
+    if (startX !== undefined && endX !== undefined) {
+      const x = Math.min(startX, endX), y = Math.min(startY, endY);
+      const w = Math.abs(endX - startX), h = Math.abs(endY - startY);
+      ctx.fillStyle = 'rgba(0,0,0,0.5)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.clearRect(x, y, w, h);
+      ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim();
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, y, w, h);
+      // Grid lines
+      ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+      ctx.lineWidth = 0.5;
+      ctx.beginPath();
+      ctx.moveTo(x + w/3, y); ctx.lineTo(x + w/3, y + h);
+      ctx.moveTo(x + 2*w/3, y); ctx.lineTo(x + 2*w/3, y + h);
+      ctx.moveTo(x, y + h/3); ctx.lineTo(x + w, y + h/3);
+      ctx.moveTo(x, y + 2*h/3); ctx.lineTo(x + w, y + 2*h/3);
+      ctx.stroke();
+      ctx.drawImage(imageData.img, x * scaleX, y * scaleY, w * scaleX, h * scaleY, x, y, w, h);
+    }
+  }
+
+  function updateCropInfo() {
+    if (startX === undefined) return;
+    const x = Math.round(Math.min(startX, endX) * scaleX);
+    const y = Math.round(Math.min(startY, endY) * scaleY);
+    const w = Math.round(Math.abs(endX - startX) * scaleX);
+    const h = Math.round(Math.abs(endY - startY) * scaleY);
+    document.getElementById('cropX').value = x;
+    document.getElementById('cropY').value = y;
+    document.getElementById('cropW').value = w;
+    document.getElementById('cropH').value = h;
+    document.getElementById('selectionInfo').textContent = `${w} × ${h}px`;
+  }
+
+  function setAspect(ar) {
+    aspectRatioLock = ar;
+    document.querySelectorAll('.aspect-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+  }
+
+  async function doCrop() {
+    const x = parseInt(document.getElementById('cropX').value);
+    const y = parseInt(document.getElementById('cropY').value);
+    const w = parseInt(document.getElementById('cropW').value);
+    const h = parseInt(document.getElementById('cropH').value);
+    if (!w || !h || !imageData) {
+      document.getElementById('statusMsg').textContent = '⚠️ Please select a crop area first';
+      return;
+    }
+    const fmt = document.getElementById('outputFmt').value;
+    const dataUrl = await ImageTools.crop(imageData, x, y, w, h);
+    resultUrl = await ImageTools.changeFormat(dataUrl, fmt);
+    document.getElementById('cropResultInfo').innerHTML = `<span class="info-chip">${w} × ${h}px</span>`;
+    document.getElementById('downloadSection').style.display = 'block';
+    document.getElementById('statusMsg').className = 'status-msg success';
+    document.getElementById('statusMsg').textContent = '✅ Image cropped!';
+    saveToHistory(resultUrl, 'Crop');
+  }
+
+  function doDownload() {
+    if (!resultUrl) return;
+    const fmt = document.getElementById('outputFmt').value;
+    downloadImage(resultUrl, `cropped.${ImageTools.mimeToExt[fmt] || 'jpg'}`);
+  }
+
+  function resetTool() {
+    imageData = null; resultUrl = null; startX = startY = endX = endY = undefined;
+    document.getElementById('workspace').style.display = 'none';
+    document.getElementById('uploadZone').style.display = 'flex';
+    document.getElementById('downloadSection').style.display = 'none';
+    document.getElementById('statusMsg').textContent = '';
+    document.getElementById('fileInput').value = '';
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JPG to WebP Converter – Free Online Tool | ImageToolsHub</title>
+  <meta name="description" content="Convert JPG to WebP or WebP to PNG online for free. Reduce file size by up to 30%.">
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Google AdSense script (Test ID) -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3940256099942544" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+  ImageToolsHub
+</a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="index.html#tools">Image Tools</a></li>
+      <li><a href="image-compressor.html">Compress</a></li>
+      <li><a href="image-to-png.html">Convert</a></li>
+      <li><a href="image-resizer.html">Resize</a></li>
+      </ul>
+    <div class="nav-actions">
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<a href="index.html" class="back-link">← Back to all tools</a>
+
+<div class="tool-page-hero">
+  <h1>🔄 JPG ↔ WebP Converter</h1>
+  <p>Convert between JPG, WebP and PNG formats. Modern WebP format reduces file size by up to 30%</p>
+</div>
+
+<div class="tool-workspace">
+  <div class="upload-zone" id="uploadZone">
+    <div class="upload-icon">🔄</div>
+    <h3>Drop your image here to convert</h3>
+    <p>Supports JPG, PNG, WebP formats</p>
+    <div class="upload-formats">
+      <span class="format-badge">JPG → WebP</span>
+      <span class="format-badge">WebP → PNG</span>
+      <span class="format-badge">PNG → JPG</span>
+    </div>
+    <input type="file" id="fileInput" accept="image/*">
+  </div>
+
+  <div id="workspace" style="display:none">
+    <div class="workspace-layout">
+      <div class="preview-panel">
+        <div class="panel-header">
+          <h3>🖼️ Image Preview</h3>
+          <div class="before-after-toggle">
+            <button class="ba-btn active" id="showOriginal" onclick="showOriginal()">Original</button>
+            <button class="ba-btn" id="showResult" onclick="showResult()">Result</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div class="image-preview-area"><img id="previewImg" src="" alt="Preview"></div>
+          <div class="image-info">
+            <span class="info-chip" id="infoSize">—</span>
+            <span class="info-chip" id="infoDims">—</span>
+            <span class="info-chip" id="infoFormat">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-panel">
+        <div class="panel-header"><h3>⚙️ Settings</h3></div>
+
+        <div class="setting-group">
+          <div class="setting-label">Convert To</div>
+          <select class="select-input" id="outputFormat">
+            <option value="image/webp">WebP – Best web format</option>
+            <option value="image/jpeg">JPG – Universal compatibility</option>
+            <option value="image/png">PNG – Lossless quality</option>
+          </select>
+        </div>
+
+        <div class="setting-group">
+          <div class="setting-label">Quality: <span id="qualityDisplay">85%</span></div>
+          <div class="range-row">
+            <input type="range" class="range-input" id="qualityRange" min="10" max="100" value="85">
+            <span class="range-val" id="qualityVal">85%</span>
+          </div>
+          <p style="font-size:0.78rem;color:var(--text-muted);margin-top:0.5rem">Higher = better quality, larger file</p>
+        </div>
+
+        <div class="setting-group">
+          <button class="process-btn" id="convertBtn" onclick="doConvert()">
+            🔄 Convert Now
+          </button>
+          <div class="progress-bar-wrap" id="progressWrap" style="display:none">
+            <div class="progress-bar-fill" id="progressBar"></div>
+          </div>
+          <div class="status-msg" id="statusMsg"></div>
+        </div>
+
+        <div class="setting-group" id="downloadSection" style="display:none">
+          <div class="setting-label">Download</div>
+          <div id="sizeCompare" style="margin-bottom:0.75rem"></div>
+          <div class="download-group">
+            <button class="download-btn primary-dl" onclick="doDownload()">⬇️ Download Result</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:1.5rem">
+      <button class="btn-outline" onclick="resetTool()" style="font-size:0.875rem;padding:0.5rem 1.25rem">↩ New Image</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- AD BANNER -->
+<div class="ad-banner" style="margin-top:20px;">
+  <div class="ad-container ad-banner-size">
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-3940256099942544"
+         data-ad-slot="1234567890"
+         data-ad-format="auto"
+         data-full-width-responsive="true"
+         data-ad-test="on"></ins>
+    <script>
+         (adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-bottom" style="max-width:1200px;margin:0 auto;border:none;padding:1.5rem 0">
+    <span>© 2025 ImageToolsHub</span>
+    <a href="index.html" style="color:#aaa;text-decoration:none">← All Tools</a>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+<script src="image-tools.js"></script>
+<script>
+  let imageData = null, resultUrl = null;
+
+  const qRange = document.getElementById('qualityRange');
+  const qVal = document.getElementById('qualityVal');
+  qRange.addEventListener('input', () => qVal.textContent = qRange.value + '%');
+
+  setupUploadZone('uploadZone', 'fileInput', data => {
+    imageData = data;
+    document.getElementById('previewImg').src = data.dataUrl;
+    document.getElementById('infoSize').textContent = formatBytes(data.size);
+    document.getElementById('infoDims').textContent = `${data.width} × ${data.height}px`;
+    document.getElementById('infoFormat').textContent = data.type;
+    // Auto-suggest format based on input
+    if (data.type === 'image/jpeg') document.getElementById('outputFormat').value = 'image/webp';
+    else if (data.type === 'image/webp') document.getElementById('outputFormat').value = 'image/png';
+  });
+
+  async function doConvert() {
+    if (!imageData) return;
+    const btn = document.getElementById('convertBtn');
+    const fmt = document.getElementById('outputFormat').value;
+    const q = parseInt(qRange.value) / 100;
+    btn.disabled = true; btn.innerHTML = '<span class="spinner">⚙️</span> Converting...';
+    document.getElementById('progressWrap').style.display = 'block';
+    animateProgress('progressBar', 900, async () => {
+      resultUrl = await ImageTools.convert(imageData, fmt, q);
+      document.getElementById('previewImg').src = resultUrl;
+      showResult();
+      const resSize = ImageTools.dataUrlSize(resultUrl);
+      const pct = imageData.size ? Math.round(((imageData.size - resSize) / imageData.size) * 100) : 0;
+      document.getElementById('sizeCompare').innerHTML = `
+        <div class="size-compare">
+          <div class="size-box"><div class="label">Before</div><div class="value">${formatBytes(imageData.size)}</div></div>
+          <div class="size-box after"><div class="label">After</div><div class="value">${formatBytes(resSize)}</div></div>
+        </div>
+        ${pct > 0 ? `<div class="savings-badge">✅ ${pct}% size reduction</div>` : ''}
+      `;
+      document.getElementById('downloadSection').style.display = 'block';
+      document.getElementById('statusMsg').className = 'status-msg success';
+      document.getElementById('statusMsg').textContent = '✅ Conversion complete!';
+      btn.disabled = false; btn.innerHTML = '🔄 Convert Again';
+      document.getElementById('progressWrap').style.display = 'none';
+      saveToHistory(resultUrl, 'WebP Convert');
+    });
+  }
+
+  function doDownload() {
+    if (!resultUrl) return;
+    const fmt = document.getElementById('outputFormat').value;
+    const ext = ImageTools.mimeToExt[fmt] || 'webp';
+    downloadImage(resultUrl, `converted.${ext}`);
+  }
+  function showOriginal() {
+    if (imageData) document.getElementById('previewImg').src = imageData.dataUrl;
+    document.getElementById('showOriginal').classList.add('active');
+    document.getElementById('showResult').classList.remove('active');
+  }
+  function showResult() {
+    if (resultUrl) document.getElementById('previewImg').src = resultUrl;
+    document.getElementById('showResult').classList.add('active');
+    document.getElementById('showOriginal').classList.remove('active');
+  }
+  function resetTool() {
+    imageData = null; resultUrl = null;
+    document.getElementById('workspace').style.display = 'none';
+    document.getElementById('uploadZone').style.display = 'flex';
+    document.getElementById('downloadSection').style.display = 'none';
+    document.getElementById('statusMsg').textContent = '';
+    document.getElementById('fileInput').value = '';
+    document.getElementById('convertBtn').disabled = false;
+    document.getElementById('convertBtn').innerHTML = '🔄 Convert Now';
+  }
+</script>
+</body>
+</html>

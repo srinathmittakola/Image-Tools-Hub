@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invert Colors | ImageToolsHub</title>
+  <meta name="description" content="Create a negative version of your image by inverting all colors radially.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .rotate-btns { display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; }
+    .rotate-btn { background:var(--bg); border:1.5px solid var(--border); padding:0.65rem 0.75rem; border-radius:8px; font-family:'DM Sans',sans-serif; font-size:0.875rem; font-weight:600; cursor:pointer; color:var(--text); display:flex; align-items:center; justify-content:center; gap:6px; transition:all 0.2s; }
+    .rotate-btn:hover { border-color:var(--primary); color:var(--primary); background:rgba(var(--primary-rgb), 0.05); }
+    .rotate-btn.active { border-color:var(--primary); background:rgba(var(--primary-rgb), 0.1); color:var(--primary); }
+    .custom-angle-wrap { display:flex; gap:0.5rem; align-items:center; }
+    .flip-btns { display:flex; gap:0.5rem; }
+  </style>
+
+  <!-- Google AdSense script (Test ID) -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3940256099942544" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">
+  ImageToolsHub
+</a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="index.html#tools">Image Tools</a></li>
+      <li><a href="image-compressor.html">Compress</a></li>
+      <li><a href="image-to-png.html">Convert</a></li>
+      <li><a href="image-resizer.html">Resize</a></li>
+      </ul>
+    <div class="nav-actions">
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<a href="index.html" class="back-link">← Back to all tools</a>
+
+<div class="tool-page-hero">
+  <h1>🔄 Invert Colors</h1>
+  <p>Create a negative version of your image by inverting all colors radially.</p>
+</div>
+
+<div class="tool-workspace">
+  <div class="upload-zone" id="uploadZone">
+    <div class="upload-icon">🔄</div>
+    <h3>Upload image to process</h3>
+    <p>Create a negative version of your image by inverting all colors radially.</p>
+    <div class="upload-formats">
+      <span class="format-badge">JPG</span><span class="format-badge">PNG</span><span class="format-badge">WebP</span>
+    </div>
+    <input type="file" id="fileInput" accept="image/*">
+  </div>
+
+  <div id="workspace" style="display:none">
+    <div class="workspace-layout">
+      <div class="preview-panel">
+        <div class="panel-header">
+          <h3>🖼️ Preview</h3>
+          <span class="info-chip" id="angleChip">0°</span>
+        </div>
+        <div class="panel-body">
+          <div class="image-preview-area">
+            <img id="previewImg" src="" alt="Preview" style="transition:transform 0.3s ease">
+          </div>
+          <div class="image-info">
+            <span class="info-chip" id="infoDims">—</span>
+            <span class="info-chip" id="infoSize">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-panel">
+<div class="panel-header"><h3>⚙️ Tool Settings</h3></div>
+
+        <div class="setting-group">
+          <div class="setting-label">Effect</div>
+          <p style="font-size:0.875rem; color:var(--text-muted); margin-bottom:1rem;">Invert all colors in the image producing a negative effect.</p>
+        </div>
+        <div class="setting-group">
+          <div class="setting-label">Output Format</div>
+          <select class="select-input" id="outputFmt">
+            <option value="image/png">PNG</option>
+            <option value="image/jpeg" selected>JPG</option>
+            <option value="image/webp">WebP</option>
+          </select>
+        </div>
+        <div class="setting-group">
+          <button class="process-btn" onclick="doProcess()">🔄 Apply Invert</button>
+          <div class="progress-bar-wrap" id="progressWrap" style="display:none">
+            <div class="progress-bar-fill" id="progressBar"></div>
+          </div>
+          <div class="status-msg" id="statusMsg"></div>
+        </div>
+
+<div class="setting-group" id="downloadSection" style="display:none">
+          <div class="setting-label">Download</div>
+          <div class="download-group">
+            <button class="download-btn primary-dl" onclick="doDownload()">⬇️ Download Image</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:1.5rem">
+      <button class="btn-outline" onclick="resetTool()" style="font-size:0.875rem;padding:0.5rem 1.25rem">↩ New Image</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- AD BANNER -->
+<div class="ad-banner" style="margin-top:20px;">
+  <div class="ad-container ad-banner-size">
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-3940256099942544"
+         data-ad-slot="1234567890"
+         data-ad-format="auto"
+         data-full-width-responsive="true"
+         data-ad-test="on"></ins>
+    <script>
+         (adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-bottom" style="max-width:1200px;margin:0 auto;border:none;padding:1.5rem 0">
+    <span>© 2025 ImageToolsHub</span><a href="index.html" style="color:#aaa;text-decoration:none">← All Tools</a>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+<script src="image-tools.js"></script>
+<script>
+  let imageData = null, resultUrl = null, currentAngle = 0, flipH = 1, flipV = 1;
+
+  const angleRange = document.getElementById('angleRange');
+  const customAngle = document.getElementById('customAngle');
+
+  angleRange.addEventListener('input', () => {
+    currentAngle = parseInt(angleRange.value);
+    customAngle.value = currentAngle;
+    document.getElementById('angleRangeVal').textContent = currentAngle + '°';
+    document.getElementById('angleChip').textContent = currentAngle + '°';
+    updatePreviewTransform();
+  });
+  customAngle.addEventListener('input', () => {
+    currentAngle = parseInt(customAngle.value) || 0;
+    angleRange.value = Math.max(-180, Math.min(180, currentAngle));
+    document.getElementById('angleRangeVal').textContent = currentAngle + '°';
+    document.getElementById('angleChip').textContent = currentAngle + '°';
+    updatePreviewTransform();
+  });
+
+  function setAngle(deg) {
+    currentAngle = deg;
+    customAngle.value = deg;
+    angleRange.value = Math.max(-180, Math.min(180, deg));
+    document.getElementById('angleRangeVal').textContent = deg + '°';
+    document.getElementById('angleChip').textContent = deg + '°';
+    updatePreviewTransform();
+    document.querySelectorAll('.rotate-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+  }
+
+  function flipImage(dir) {
+    if (dir === 'h') { flipH *= -1; }
+    else { flipV *= -1; }
+    updatePreviewTransform();
+  }
+
+  function updatePreviewTransform() {
+    const img = document.getElementById('previewImg');
+    img.style.transform = `rotate(${currentAngle}deg) scaleX(${flipH}) scaleY(${flipV})`;
+  }
+
+  setupUploadZone('uploadZone', 'fileInput', data => {
+    imageData = data;
+    document.getElementById('previewImg').src = data.dataUrl;
+    document.getElementById('infoDims').textContent = `${data.width} × ${data.height}px`;
+    document.getElementById('infoSize').textContent = formatBytes(data.size);
+  });
+
+  async function doProcess() {
+    if (!imageData) return;
+    document.getElementById('progressWrap').style.display = 'block';
+    animateProgress('progressBar', 800, async () => {
+      const { img, width, height } = imageData;
+      const canvas = document.createElement('canvas');
+      canvas.width = width; canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      
+      ctx.filter = 'invert(100%)';
+      ctx.drawImage(img, 0, 0, width, height);
+
+      const fmt = document.getElementById('outputFmt').value;
+      resultUrl = canvas.toDataURL(fmt, 0.92);
+      document.getElementById('previewImg').src = resultUrl;
+      document.getElementById('downloadSection').style.display = 'block';
+      document.getElementById('statusMsg').className = 'status-msg success';
+      document.getElementById('statusMsg').textContent = '✅ Image processed!';
+      document.getElementById('progressWrap').style.display = 'none';
+      saveToHistory(resultUrl, 'Invert Colors');
+    });
+  }
+  function doDownload() {
+    if (!resultUrl) return;
+    const fmt = document.getElementById('outputFmt').value;
+    downloadImage(resultUrl, `processed.${ImageTools.mimeToExt[fmt] || 'jpg'}`);
+  }
+
+  function resetTool() {
+    imageData = null; resultUrl = null; currentAngle = 0; flipH = 1; flipV = 1;
+    document.getElementById('workspace').style.display = 'none';
+    document.getElementById('uploadZone').style.display = 'flex';
+    document.getElementById('downloadSection').style.display = 'none';
+    document.getElementById('statusMsg').textContent = '';
+    document.getElementById('fileInput').value = '';
+    document.getElementById('angleChip').textContent = '0°';
+    document.getElementById('previewImg').style.transform = '';
+  }
+
+</script>
+</body>
+</html>
